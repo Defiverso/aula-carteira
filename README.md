@@ -2,7 +2,7 @@
 
 > **Defiverso** — A Maior Comunidade Cripto do Brasil
 
-Material prático para aprender os fundamentos de carteiras de criptomoedas: geração de chaves, derivação hierárquica, assinatura digital e criptografia ponto-a-ponto.
+### Material prático para aprender os fundamentos de carteiras de criptomoedas: geração de chaves, derivação hierárquica, assinatura digital e criptografia ponto-a-ponto.
 ---
 
 ## 📋 Pré-requisitos
