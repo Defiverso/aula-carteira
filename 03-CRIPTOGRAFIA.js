@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const nacl = require('tweetnacl');
 const fs = require('fs');
 const {
@@ -6,7 +7,7 @@ const {
 
 async function main() {
     log.clear();
-    log.header("AULA 03: CRIPTOGRAFIA DE MÃO DUPLA");
+    log.header("AULA 03: Hash e Criptografia");
 
     // 1. Origem Única (Semente Mestra)
     // Usamos a seed de exemplo "All Zeros" (mesma de todas as aulas)
@@ -26,14 +27,19 @@ async function main() {
     // Convertemos a semente para um par de chaves de criptografia (Curve25519)
     const keyPair = nacl.box.keyPair.fromSecretKey(derivedSeed.key);
 
-    log.step(`Criptografando com o Índice: ${index}`);
+    log.step(`Arquivo Puro`);
     log.cyan(`Chave Pública do Cofre: ${chalk.green(bs58.encode(keyPair.publicKey))}`);
 
     // 4. Lendo o arquivo original
     const fileContent = fs.readFileSync('README.md');
-    log.cyan(`Arquivo original: ${chalk.green('README.md')}`);
-    log.yellow(`Conteúdo do arquivo: ${chalk.red(fileContent.toString().substring(0, 100) + "...")}`);
+
+    // Hash SHA-256 do arquivo (impressão digital única do conteúdo)
+    const hash = crypto.createHash('sha256').update(fileContent).digest('hex');
     log.separator();
+    log.cyan(`Hash SHA256 do arquivo: ${chalk.green(hash)}`);
+    log.separator();
+    log.cyan(`Arquivo original: ${chalk.green('README.md')}`);
+    log.yellow(`Conteúdo do arquivo: \n ${chalk.red(fileContent.toString().substring(0, 100) + "...")}`);
 
     // Nonce = "Number used ONCE" — garante que criptografar a mesma mensagem gere resultados diferentes
     // Para simplificar, usamos um nonce zerado
@@ -51,8 +57,14 @@ async function main() {
     // Não precisamos salvar o nonce no arquivo pois estamos usando um fixo (zeros)
     const secretFileName = `README.${index}.secret.md`;
     fs.writeFileSync(secretFileName, encryptedContent);
-
-    log.red(`ARQUIVO CRIPTOGRAFADO: ${secretFileName}`);
+    log.step(`Arquivo Criptografado`);
+    log.cyan(`Chave Privada do Cofre: ${chalk.green(bs58.encode(keyPair.secretKey))}`);
+    const hashCriptografado = crypto.createHash('sha256').update(encryptedContent).digest('hex');
+    log.separator();
+    log.cyan(`Hash SHA256 do arquivo: ${chalk.green(hashCriptografado)}`);
+    log.separator();
+    log.cyan(`Arquivo criptografado: ${chalk.green(secretFileName)}`);
+    log.yellow(`Conteúdo do arquivo: \n ${chalk.red(Buffer.from(encryptedContent).toString('utf8').substring(0, 100) + "...")}`);
     log.separator();
     // 5. Tentativa de Recuperação (Abrir o Cofre)
     await pause("Agora vamos tentar abrir esse cofre com a mesma chave...");

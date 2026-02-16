@@ -1,5 +1,5 @@
 const {
-    bip39, ethers, bitcoin, network, ECPair, Keypair, ed25519, bip32,
+    bip39, ethers, bitcoin, network, Keypair, ed25519, bip32,
     pause, log, close, chalk, bs58
 } = require('./utils');
 
@@ -13,7 +13,7 @@ async function main() {
 
     //Vamos usar um mnemônico de exemplo (All Zeros) como exemplo.
     // Frase "All Zeros" em English:
-    // 11 vezes a palavra de índice 1 ("abandon") + checksum ("about") índice 4
+    // 11 vezes a palavra de índice 0 ("abandon") + checksum ("about") índice 3
     const mnemonic = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 
     const mnemonicArray = mnemonic.split(" ");
@@ -27,7 +27,7 @@ async function main() {
     const korList = bip39.wordlists.korean;
 
     // Frase "All Zeros" em Coreano:
-    // 11 vezes a palavra de índice 1 ("가격") + checksum ("가능") índice 4
+    // 11 vezes a palavra de índice 0 ("가격") + checksum ("가능") índice 3
     const mnemonicCoreano = "가격 가격 가격 가격 가격 가격 가격 가격 가격 가격 가격 가능";
 
     const mnemonicCoreanoArray = mnemonicCoreano.split(" ");
