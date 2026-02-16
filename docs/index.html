@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Defiverso — Chat Criptografado P2P</title>
+    <meta name="description" content="Envie e receba mensagens criptografadas ponto-a-ponto usando criptografia de curva elíptica (Curve25519).">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface-2: #1a1a26;
+            --border: #2a2a3a;
+            --border-active: #6c63ff;
+            --text: #e8e8f0;
+            --text-dim: #8888a0;
+            --accent: #6c63ff;
+            --accent-glow: rgba(108, 99, 255, 0.15);
+            --green: #00d68f;
+            --green-glow: rgba(0, 214, 143, 0.15);
+            --red: #ff6b6b;
+            --red-glow: rgba(255, 107, 107, 0.1);
+            --yellow: #ffd93d;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --font: 'Inter', -apple-system, sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header p {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        /* Key Card */
+        .key-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+        .key-card label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .key-display {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .key-display code {
+            flex: 1;
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--green);
+            background: var(--surface-2);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            word-break: break-all;
+            line-height: 1.4;
+        }
+        .btn-copy {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--surface-2);
+            color: var(--text-dim);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+        .btn-copy:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 4px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text-dim);
+            font-family: var(--font);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 12px var(--accent-glow);
+        }
+        .tab:not(.active):hover {
+            color: var(--text);
+            background: var(--surface-2);
+        }
+
+        /* Panels */
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        .panel-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+        .field:last-child {
+            margin-bottom: 0;
+        }
+        .field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+        }
+        .field input,
+        .field textarea {
+            width: 100%;
+            font-family: var(--mono);
+            font-size: 0.82rem;
+            color: var(--text);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            resize: vertical;
+        }
+        .field input:focus,
+        .field textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .field textarea {
+            min-height: 80px;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: var(--font);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        .btn-encrypt {
+            background: var(--accent);
+            color: #fff;
+        }
+        .btn-encrypt:hover {
+            background: #7c73ff;
+            box-shadow: 0 4px 20px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+        .btn-decrypt {
+            background: var(--green);
+            color: #0a0a0f;
+        }
+        .btn-decrypt:hover {
+            background: #00e69a;
+            box-shadow: 0 4px 20px var(--green-glow);
+            transform: translateY(-1px);
+        }
+
+        /* Result */
+        .result {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .result.show { display: block; }
+        .result.success {
+            background: var(--green-glow);
+            border: 1px solid rgba(0, 214, 143, 0.3);
+        }
+        .result.error {
+            background: var(--red-glow);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+        .result-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+        .result.success .result-label { color: var(--green); }
+        .result.error .result-label { color: var(--red); }
+        .result-content {
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            word-break: break-all;
+            line-height: 1.5;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .result-content:hover {
+            opacity: 0.8;
+        }
+        .result-hint {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            margin-top: 6px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.82rem;
+        }
+        .footer a:hover { text-decoration: underline; }
+        .footer p {
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔐 Chat Criptografado P2P</h1>
+            <p>Defiverso — Criptografia de ponta-a-ponta com Curve25519</p>
+        </div>
+
+        <!-- My Public Key -->
+        <div class="key-card">
+            <label>Sua Chave Pública (compartilhe para receber mensagens)</label>
+            <div class="key-display">
+                <code id="myPubKey">Gerando...</code>
+                <button class="btn-copy" onclick="copyKey()" title="Copiar">📋</button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('write')">✍️ Escrever</button>
+            <button class="tab" onclick="switchTab('read')">📖 Ler</button>
+        </div>
+
+        <!-- Write Panel -->
+        <div id="panel-write" class="panel active">
+            <div class="panel-card">
+                <div class="field">
+                    <label>Chave Pública do Destinatário</label>
+                    <input type="text" id="destPubKey" placeholder="Cole a chave pública aqui...">
+                </div>
+                <div class="field">
+                    <label>Mensagem</label>
+                    <textarea id="message" placeholder="Digite sua mensagem secreta..."></textarea>
+                </div>
+                <button class="btn-action btn-encrypt" onclick="encrypt()">🔒 Criptografar</button>
+                <div id="encryptResult" class="result success">
+                    <div class="result-label">🔒 Mensagem Criptografada</div>
+                    <div id="encryptedOutput" class="result-content" onclick="copyResult('encryptedOutput')"></div>
+                    <div class="result-hint">Clique para copiar</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Read Panel -->
+        <div id="panel-read" class="panel">
+            <div class="panel-card">
+                <div class="field">
+                    <label>Mensagem Criptografada</label>
+                    <textarea id="encryptedInput" placeholder="Cole a mensagem criptografada aqui..."></textarea>
+                </div>
+                <button class="btn-action btn-decrypt" onclick="decrypt()">🔓 Descriptografar</button>
+                <div id="decryptResult" class="result">
+                    <div class="result-label"></div>
+                    <div id="decryptedOutput" class="result-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <a href="https://github.com/Defiverso/aula-carteira" target="_blank">GitHub — Defiverso/aula-carteira</a>
+            <p>Criptografia 100% local. Nada é enviado para servidores.</p>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Libs -->
+    <script src="https://unpkg.com/tweetnacl@1.0.3/nacl-fast.min.js"></script>
+    <script src="https://unpkg.com/tweetnacl-util@0.15.1/nacl-util.min.js"></script>
+    <script src="https://unpkg.com/bs58@6.0.0/dist/index.umd.js"></script>
+    <script>
+    // ─── State ───────────────────────────────────────────────────────────
+    let myKeyPair;
+
+    // ─── Base58 ─────────────────────────────────────────────────────────
+    // bs58 UMD exposes window.bs58 or window.base58 depending on version
+    // fallback: use nacl-util Base64 if bs58 is unavailable
+    function getBS58() {
+        if (typeof bs58 !== 'undefined') return bs58;
+        if (typeof base58 !== 'undefined') return base58;
+        return null;
+    }
+
+    function b58encode(bytes) {
+        const lib = getBS58();
+        if (lib && lib.encode) return lib.encode(bytes);
+        // Fallback: Base64
+        return nacl.util.encodeBase64(bytes);
+    }
+
+    function b58decode(str) {
+        const lib = getBS58();
+        if (lib && lib.decode) return lib.decode(str);
+        // Fallback: Base64
+        return nacl.util.decodeBase64(str);
+    }
+
+    // ─── Init ───────────────────────────────────────────────────────────
+    function init() {
+        myKeyPair = nacl.box.keyPair();
+        document.getElementById('myPubKey').textContent = b58encode(myKeyPair.publicKey);
+    }
+
+    // ─── Tabs ───────────────────────────────────────────────────────────
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach((t, i) => {
+            t.classList.toggle('active', (tab === 'write' && i === 0) || (tab === 'read' && i === 1));
+        });
+        document.getElementById('panel-write').classList.toggle('active', tab === 'write');
+        document.getElementById('panel-read').classList.toggle('active', tab === 'read');
+    }
+
+    // ─── Encrypt ────────────────────────────────────────────────────────
+    function encrypt() {
+        const destPubKeyStr = document.getElementById('destPubKey').value.trim();
+        const message = document.getElementById('message').value;
+
+        if (!destPubKeyStr) return showToast('Cole a chave pública do destinatário');
+        if (!message) return showToast('Digite uma mensagem');
+
+        try {
+            const destPubKey = b58decode(destPubKeyStr);
+
+            // Chave efêmera (descartável)
+            const ephemeral = nacl.box.keyPair();
+            const nonce = nacl.randomBytes(nacl.box.nonceLength);
+
+            const msgBytes = nacl.util.decodeUTF8(message);
+            const encrypted = nacl.box(msgBytes, nonce, destPubKey, ephemeral.secretKey);
+
+            if (!encrypted) throw new Error('Falha na criptografia');
+
+            // Formato: ephemeralPub#encrypted#nonce (Base58)
+            const output = [
+                b58encode(ephemeral.publicKey),
+                b58encode(encrypted),
+                b58encode(nonce)
+            ].join('#');
+
+            const el = document.getElementById('encryptResult');
+            document.getElementById('encryptedOutput').textContent = output;
+            el.classList.add('show');
+            el.className = 'result success show';
+        } catch (e) {
+            showToast('Erro: Chave pública inválida');
+        }
+    }
+
+    // ─── Decrypt ────────────────────────────────────────────────────────
+    function decrypt() {
+        const input = document.getElementById('encryptedInput').value.trim();
+        if (!input) return showToast('Cole a mensagem criptografada');
+
+        const el = document.getElementById('decryptResult');
+        const labelEl = el.querySelector('.result-label');
+        const contentEl = document.getElementById('decryptedOutput');
+
+        try {
+            const parts = input.split('#');
+            if (parts.length !== 3) throw new Error('Formato inválido');
+
+            const ephemeralPubKey = b58decode(parts[0]);
+            const encryptedBytes = b58decode(parts[1]);
+            const nonce = b58decode(parts[2]);
+
+            const decrypted = nacl.box.open(encryptedBytes, nonce, ephemeralPubKey, myKeyPair.secretKey);
+
+            if (!decrypted) {
+                labelEl.textContent = '❌ Falha';
+                contentEl.textContent = 'Essa mensagem não foi feita para esta chave.';
+                el.className = 'result error show';
+                return;
+            }
+
+            const text = nacl.util.encodeUTF8(decrypted);
+            labelEl.textContent = '🔓 Mensagem Aberta';
+            contentEl.textContent = text;
+            contentEl.style.cursor = 'default';
+            el.className = 'result success show';
+        } catch (e) {
+            labelEl.textContent = '❌ Erro';
+            contentEl.textContent = 'Formato inválido. Esperado: chave#dados#nonce';
+            el.className = 'result error show';
+        }
+    }
+
+    // ─── Utils ──────────────────────────────────────────────────────────
+    function copyKey() {
+        navigator.clipboard.writeText(document.getElementById('myPubKey').textContent);
+        showToast('Chave copiada! 📋');
+    }
+
+    function copyResult(id) {
+        navigator.clipboard.writeText(document.getElementById(id).textContent);
+        showToast('Copiado! 📋');
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // ─── Start ──────────────────────────────────────────────────────────
+    init();
+    </script>
+</body>
+</html>

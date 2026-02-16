@@ -1,0 +1,6 @@
+# Dependências
+node_modules/
+
+# Arquivos gerados pelo 03-CRIPTOGRAFIA.js
+*.secret.md
+*.decrypted.md
