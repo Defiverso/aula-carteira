@@ -3,7 +3,6 @@
 > **Defiverso** — A Maior Comunidade Cripto do Brasil
 
 Material prático para aprender os fundamentos de carteiras de criptomoedas: geração de chaves, derivação hierárquica, assinatura digital e criptografia ponto-a-ponto.
-
 ---
 
 ## 📋 Pré-requisitos
@@ -16,8 +15,8 @@ Material prático para aprender os fundamentos de carteiras de criptomoedas: ger
 ## 🚀 Instalação
 
 ```bash
-git clone <url-do-repositorio>
-cd aula-carteiras
+git clone https://github.com/Defiverso/aula-carteira.git
+cd aula-carteira
 npm install
 ```
 
@@ -67,24 +66,11 @@ Usa um par de chaves (pública + privada) para criptografar mensagens entre dois
 > [!CAUTION]
 > O mnemônico `abandon abandon ... about` é uma **seed de exemplo conhecida publicamente**. **NUNCA** a use para guardar fundos reais. Qualquer pessoa que conheça essa frase tem acesso total às chaves.
 
----
+### 🌐 Chat Criptografado P2P — Versão Web (ao vivo)
 
-## 📦 Dependências
+https://defiverso.github.io/aula-carteira/
 
-| Pacote | Uso |
-|--------|-----|
-| `bip39` | Geração e validação de mnemônicos |
-| `bip32` | Derivação de chaves HD (secp256k1) |
-| `bitcoinjs-lib` | Endereços Bitcoin (P2WPKH SegWit) |
-| `ecpair` / `tiny-secp256k1` | Pares de chaves ECDSA |
-| `ethers` | Carteiras e assinaturas Ethereum |
-| `ed25519-hd-key` | Derivação de chaves Ed25519 |
-| `@solana/web3.js` | Keypairs Solana |
-| `tweetnacl` | Criptografia assimétrica (NaCl) |
-| `chalk` | Cores no terminal |
-| `bs58` | Codificação Base58 |
-
----
+![Chat Criptografado P2P](docs/screenshot.png)
 
 ## 📄 Licença
 
